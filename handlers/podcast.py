@@ -136,7 +136,18 @@ async def cb_yt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
             json={'url': url, 'voice': voice, 'language': lang, 'include_youtube': include_yt},
             timeout=10,
         )
-        data = resp.json()
+        if not resp.text.strip():
+            await q.message.reply_text(f'❌ Respuesta vacía del servidor (HTTP {resp.status_code})')
+            return ConversationHandler.END
+        try:
+            data = resp.json()
+        except ValueError:
+            await q.message.reply_text(
+                f'❌ Respuesta inesperada (HTTP {resp.status_code}):\n'
+                f'<code>{resp.text[:300]}</code>',
+                parse_mode='HTML',
+            )
+            return ConversationHandler.END
         if data.get('success'):
             await q.message.reply_text(
                 '✅ Conversión iniciada. El episodio estará en el podcast en unos minutos.'
@@ -145,7 +156,11 @@ async def cb_yt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
             await q.message.reply_text(f'❌ Error del servidor: {data.get("error", "desconocido")}')
     except requests.exceptions.ConnectionError:
         log.error("Podcast API unreachable at %s", PODCAST_API_URL)
-        await q.message.reply_text('❌ No se puede conectar con el servidor del podcast.')
+        await q.message.reply_text(
+            f'❌ No se puede conectar con el servidor del podcast.\n'
+            f'URL configurada: <code>{PODCAST_API_URL}</code>',
+            parse_mode='HTML',
+        )
     except Exception as e:
         log.exception("Error calling podcast API")
         await q.message.reply_text(f'❌ Error: {e}')
@@ -175,5 +190,7 @@ def build_handler() -> ConversationHandler:
             ASK_YT:    [CallbackQueryHandler(cb_yt,    pattern=r'^pyt:')],
         },
         fallbacks=[CommandHandler('cancel', cmd_cancel)],
-        per_message=False,
+        per_chat=True,
+        per_user=True,
+        per_message=False,  # callbacks tracked per-user/chat, not per-message (fine for personal bot)
     )
