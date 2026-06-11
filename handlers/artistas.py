@@ -33,9 +33,9 @@ def _format_artist(row) -> str:
         lines.append("")
         lines.append(esc(truncate(row["bio"], 500)))
     links = [
-        f'<a href="{esc(row[f])}">{lbl}</a>'
-        for f, lbl in _LINKS
-        if row[f]
+        f'<a href="{esc(row[field])}">{lbl}</a>'
+        for field, lbl in _LINKS
+        if row[field]
     ]
     if links:
         lines.append("")
@@ -45,7 +45,7 @@ def _format_artist(row) -> str:
 
 async def cmd_artista(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not context.args:
-        await update.message.reply_text("Uso: /artista <nombre>")
+        await update.effective_message.reply_text("Uso: /artista <nombre>")
         return
     query = " ".join(context.args)
     with get_db() as conn:
@@ -54,10 +54,10 @@ async def cmd_artista(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             (f"%{query}%",),
         ).fetchall()
     if not rows:
-        await update.message.reply_text(f"No se encontró ningún artista para «{query}».")
+        await update.effective_message.reply_text(f"No se encontró ningún artista para «{query}».")
         return
     if len(rows) == 1:
-        await update.message.reply_html(_format_artist(rows[0]))
+        await update.effective_message.reply_html(_format_artist(rows[0]))
         return
     # Multiple results: list them
     lines = [f"<b>{len(rows)} artistas encontrados para «{esc(query)}»:</b>"]
@@ -65,4 +65,4 @@ async def cmd_artista(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         extra = f" ({r['formed_year']})" if r["formed_year"] else ""
         lines.append(f"• {esc(r['name'])}{extra}")
     lines.append("\nUsa un nombre más específico para ver detalles.")
-    await update.message.reply_html("\n".join(lines))
+    await update.effective_message.reply_html("\n".join(lines))

@@ -8,6 +8,9 @@ services:
       - ${ENCRYPTED_ENV:-/home/huan/gits/pollo/bot_infomusic/.encrypted.env}:/app/.encrypted.env:ro
       # age private key for SOPS decryption
       - ${AGE_KEY_FILE:-/home/huan/.config/sops/age/keys.txt}:/root/.config/sops/age/keys.txt:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_PATH: /data/musica_local.sqlite
+      PODCAST_API_URL: ${PODCAST_API_URL:-http://host.docker.internal:5000}
     restart: unless-stopped

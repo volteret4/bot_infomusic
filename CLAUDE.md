@@ -53,10 +53,15 @@ utils.py            — esc(), fmt_duration(), truncate(), split_message()
 sopsdotenv.py       — copy of ~/Scripts/tools/sopsdotenv/sopsdotenv.py
 handlers/
   artistas.py       — /artista <nombre>
-  albumes.py        — /album <nombre>
+  albumes.py        — /album <nombre>  (+AOTY/Metacritic scores, label from MusicBrainz)
   canciones.py      — /cancion <título>, /letra <título o letra>
   stats.py          — /stats, /top [n], /nuevos [n]
-  buscar.py         — /buscar <texto>  (LIKE search, FTS tables are unpopulated)
+  buscar.py         — /buscar <texto>  (LIKE search; FTS tables artist_fts/album_fts/song_fts
+                       are unpopulated — only lyrics_fts has data)
+  reviews.py        — /reviews <álbum o artista>  (feeds table: 666 reviews from Guardian,
+                       NME, Pitchfork, AOTY, Metacritic, etc.)
+  sellos.py         — /sello <nombre>  (1133 labels, 6479 album-label relationships)
+  conciertos.py     — /conciertos <artista>  (272k setlists from setlist.fm)
 ```
 
 **Known DB quirk**: `lyrics.track_id` references old song IDs; only ~5 lyrics link to valid

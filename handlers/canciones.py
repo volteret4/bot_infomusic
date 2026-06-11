@@ -53,27 +53,27 @@ def _format_song(row) -> str:
 
 async def cmd_cancion(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not context.args:
-        await update.message.reply_text("Uso: /cancion <título>")
+        await update.effective_message.reply_text("Uso: /cancion <título>")
         return
     query = " ".join(context.args)
     with get_db() as conn:
         rows = conn.execute(_SQL_CANCION, (f"%{query}%",)).fetchall()
     if not rows:
-        await update.message.reply_text(f"No se encontró ninguna canción para «{query}».")
+        await update.effective_message.reply_text(f"No se encontró ninguna canción para «{query}».")
         return
     if len(rows) == 1:
-        await update.message.reply_html(_format_song(rows[0]))
+        await update.effective_message.reply_html(_format_song(rows[0]))
         return
     lines = [f"<b>{len(rows)} canciones para «{esc(query)}»:</b>"]
     for r in rows:
         dur = f" [{fmt_duration(r['duration'])}]" if r["duration"] else ""
         lines.append(f"• {esc(r['title'])}{dur} — {esc(r['artist'] or '')}")
-    await update.message.reply_html("\n".join(lines))
+    await update.effective_message.reply_html("\n".join(lines))
 
 
 async def cmd_letra(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not context.args:
-        await update.message.reply_text("Uso: /letra <título o palabras de la letra>")
+        await update.effective_message.reply_text("Uso: /letra <título o palabras de la letra>")
         return
     query = " ".join(context.args)
 
@@ -92,14 +92,14 @@ async def cmd_letra(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await _send_lyrics(update, "", row["lyrics"])
             return
 
-    await update.message.reply_text(f"No se encontró letra para «{query}».")
+    await update.effective_message.reply_text(f"No se encontró letra para «{query}».")
 
 
 async def _send_lyrics(update, header: str, lyrics: str) -> None:
     lyrics = lyrics or ""
     chunk_size = 3900 - len(header)
     first, rest = lyrics[:chunk_size], lyrics[chunk_size:]
-    await update.message.reply_html(header + esc(first) + ("…" if rest else ""))
+    await update.effective_message.reply_html(header + esc(first) + ("…" if rest else ""))
     while rest:
         part, rest = rest[:3900], rest[3900:]
-        await update.message.reply_html(esc(part) + ("…" if rest else ""))
+        await update.effective_message.reply_html(esc(part) + ("…" if rest else ""))

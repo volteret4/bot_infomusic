@@ -42,7 +42,7 @@ async def cmd_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"Letras:     {row['letras']:,}",
         f"Scrobbles:  {row['scrobbles']:,}",
     ]
-    await update.message.reply_html("\n".join(lines))
+    await update.effective_message.reply_html("\n".join(lines))
 
 
 async def cmd_top(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -55,12 +55,12 @@ async def cmd_top(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     with get_db() as conn:
         rows = conn.execute(_SQL_TOP_SCROBBLES, (n,)).fetchall()
     if not rows:
-        await update.message.reply_text("No hay datos de scrobbles.")
+        await update.effective_message.reply_text("No hay datos de scrobbles.")
         return
     lines = [f"<b>Top {n} canciones más escuchadas</b>"]
     for i, r in enumerate(rows, 1):
         lines.append(f"{i}. {esc(r['name'])} — {esc(r['artist_name'])} ({r['plays']})")
-    await update.message.reply_html("\n".join(lines))
+    await update.effective_message.reply_html("\n".join(lines))
 
 
 async def cmd_nuevos(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -73,11 +73,11 @@ async def cmd_nuevos(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     with get_db() as conn:
         rows = conn.execute(_SQL_NUEVOS_ALBUMS, (n,)).fetchall()
     if not rows:
-        await update.message.reply_text("No hay álbumes recientes.")
+        await update.effective_message.reply_text("No hay álbumes recientes.")
         return
     lines = [f"<b>Últimos {n} álbumes añadidos</b>"]
     for r in rows:
         year = f" ({str(r['year'])[:4]})" if r["year"] else ""
         date = str(r["added_timestamp"])[:10] if r["added_timestamp"] else ""
         lines.append(f"• {esc(r['name'])}{year} — {esc(r['artist_name'])}  <code>{date}</code>")
-    await update.message.reply_html("\n".join(lines))
+    await update.effective_message.reply_html("\n".join(lines))

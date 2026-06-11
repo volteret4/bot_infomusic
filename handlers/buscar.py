@@ -32,7 +32,7 @@ _SQL_SONGS = """
 
 async def cmd_buscar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not context.args:
-        await update.message.reply_text("Uso: /buscar <texto>")
+        await update.effective_message.reply_text("Uso: /buscar <texto>")
         return
     query = " ".join(context.args)
     pattern = f"%{query}%"
@@ -43,7 +43,7 @@ async def cmd_buscar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         songs = conn.execute(_SQL_SONGS, (pattern, pattern)).fetchall()
 
     if not any([artists, albums, songs]):
-        await update.message.reply_text(f"Sin resultados para «{query}».")
+        await update.effective_message.reply_text(f"Sin resultados para «{query}».")
         return
 
     lines = [f"<b>Resultados para «{esc(query)}»</b>"]
@@ -69,4 +69,4 @@ async def cmd_buscar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
     text = "\n".join(lines)
     for chunk in split_message(text):
-        await update.message.reply_html(chunk)
+        await update.effective_message.reply_html(chunk)
