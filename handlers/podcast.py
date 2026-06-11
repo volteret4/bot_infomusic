@@ -136,16 +136,14 @@ async def cb_yt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
             json={'url': url, 'voice': voice, 'language': lang, 'include_youtube': include_yt},
             timeout=10,
         )
-        if not resp.text.strip():
-            await q.message.reply_text(f'❌ Respuesta vacía del servidor (HTTP {resp.status_code})')
-            return ConversationHandler.END
         try:
             data = resp.json()
         except ValueError:
+            log.error("Non-JSON response from podcast API (HTTP %s): %s", resp.status_code, resp.text[:500])
             await q.message.reply_text(
-                f'❌ Respuesta inesperada (HTTP {resp.status_code}):\n'
-                f'<code>{resp.text[:300]}</code>',
-                parse_mode='HTML',
+                f'❌ El servidor devolvió HTTP {resp.status_code} (no JSON).\n'
+                f'Comprueba que el servidor tiene el endpoint /api/convert-url '
+                f'y está actualizado/reiniciado.'
             )
             return ConversationHandler.END
         if data.get('success'):
@@ -157,13 +155,12 @@ async def cb_yt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     except requests.exceptions.ConnectionError:
         log.error("Podcast API unreachable at %s", PODCAST_API_URL)
         await q.message.reply_text(
-            f'❌ No se puede conectar con el servidor del podcast.\n'
-            f'URL configurada: <code>{PODCAST_API_URL}</code>',
-            parse_mode='HTML',
+            f'❌ No se puede conectar con el servidor ({PODCAST_API_URL}).\n'
+            f'¿Está corriendo el servicio podcast-tts-web?'
         )
     except Exception as e:
         log.exception("Error calling podcast API")
-        await q.message.reply_text(f'❌ Error: {e}')
+        await q.message.reply_text(f'❌ Error inesperado: {e}')
 
     context.user_data.clear()
     return ConversationHandler.END
