@@ -147,9 +147,11 @@ async def cb_yt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
             )
             return ConversationHandler.END
         if data.get('success'):
-            await q.message.reply_text(
-                '✅ Conversión iniciada. El episodio estará en el podcast en unos minutos.'
-            )
+            pos = data.get('queue_position', 1)
+            msg = '✅ Conversión iniciada. El episodio estará en el podcast en unos minutos.'
+            if pos and pos > 1:
+                msg = f'✅ Añadido a la cola (posición {pos}). Se procesará cuando termine la conversión actual.'
+            await q.message.reply_text(msg)
         else:
             await q.message.reply_text(f'❌ Error del servidor: {data.get("error", "desconocido")}')
     except requests.exceptions.ConnectionError:
