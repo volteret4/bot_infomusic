@@ -9,3 +9,7 @@
 **/__pycache__/
 client_secret.json
 client_secret*·json
+
+# credenciales, también las cifradas
+*encrypted*.env
+.env
